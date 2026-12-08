@@ -11,6 +11,8 @@ from lark.exceptions import UnexpectedInput
 from src.grammar import GRAMMAR
 from src.transformer import ConfigTransformer
 
+TOML_INDENT = 4
+
 
 def format_value(val) -> str:
     """Форматирует значение для TOML."""
@@ -26,7 +28,7 @@ def dict_to_toml(data: dict, indent: int = 0) -> str:
     for key, value in data.items():
         if isinstance(value, dict):
             lines.append(f"{prefix}[{key}]")
-            lines.append(dict_to_toml(value, indent + 4))
+            lines.append(dict_to_toml(value, indent + TOML_INDENT))
         elif isinstance(value, list):
             items = ", ".join(format_value(v) for v in value)
             lines.append(f"{prefix}{key} = [ {items} ]")
@@ -62,11 +64,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(error.get_context(text), file=sys.stderr)
         return 1
-    except Exception as error:
-        print(f"Ошибка: {error}", file=sys.stderr)
+    except ValueError as error:
+        print(f"Ошибка вычисления: {error}", file=sys.stderr)
         return 1
 
-    # Этот print выводит результат на экран
     print(dict_to_toml(result))
     return 0
 
